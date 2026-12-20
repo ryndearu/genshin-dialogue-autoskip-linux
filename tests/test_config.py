@@ -18,6 +18,7 @@ def test_defaults_match_original_values():
     cfg = config.Config()
     assert cfg.notifications is True
     assert cfg.auto_confirm is True
+    assert cfg.narration_skip is True
     assert cfg.playing_icon_color == (236, 229, 216)
     assert cfg.color_tolerance == 10
     assert cfg.checkpoints == {
@@ -25,7 +26,16 @@ def test_defaults_match_original_values():
         "dialogue_icon_lower": (1301, 808),
         "dialogue_icon_higher": (1301, 790),
         "loading_screen": (1200, 700),
+        "narration_arrow": (960, 1023),
+        "narration_black_left": (150, 150),
+        "narration_black_right": (1770, 150),
     }
+
+
+def test_narration_skip_from_env(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("NARRATION_SKIP=false\n")
+    assert config.load(env, environ={}).narration_skip is False
 
 
 def test_parse_env_text_handles_comments_blanks_whitespace():

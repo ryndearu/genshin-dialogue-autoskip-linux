@@ -17,6 +17,9 @@ def test_scaled_checkpoints_contains_all_checkpoints():
         "dialogue_icon_lower": (1301, 808),
         "dialogue_icon_higher": (1301, 790),
         "loading_screen": (1200, 700),
+        "narration_arrow": (960, 1023),
+        "narration_black_left": (150, 150),
+        "narration_black_right": (1770, 150),
     }
 
 
@@ -38,7 +41,15 @@ def test_patch_matches_fraction_threshold():
     assert not detector.patch_matches([], white, 10, 0.34)
 
 
-def _px(playing=(0, 0, 0), lower=(0, 0, 0), higher=(0, 0, 0), loading=(0, 0, 0)):
+def _px(
+    playing=(0, 0, 0),
+    lower=(0, 0, 0),
+    higher=(0, 0, 0),
+    loading=(0, 0, 0),
+    arrow=(0, 0, 0),
+    left=(0, 0, 0),
+    right=(0, 0, 0),
+):
     # each checkpoint is now a patch (list of pixels); a solid 1-pixel patch
     # matches iff its single pixel matches, keeping these cases readable.
     return {
@@ -46,6 +57,9 @@ def _px(playing=(0, 0, 0), lower=(0, 0, 0), higher=(0, 0, 0), loading=(0, 0, 0))
         "dialogue_icon_lower": [lower],
         "dialogue_icon_higher": [higher],
         "loading_screen": [loading],
+        "narration_arrow": [arrow],
+        "narration_black_left": [left],
+        "narration_black_right": [right],
     }
 
 
@@ -92,6 +106,29 @@ def test_decide_custom_color_and_tolerance():
     assert detector.decide(_px(playing=(10, 10, 10)), cfg) == "skip"
     assert detector.decide(_px(playing=(11, 10, 10)), cfg) is None
     assert detector.decide(_px(playing=(236, 229, 216)), cfg) is None
+
+
+def test_is_arrow_color():
+    # dark and bright ends of the arrow gradient, then non-arrow colors
+    assert detector.is_arrow_color((255, 193, 4))
+    assert detector.is_arrow_color((92, 45, 0))
+    assert not detector.is_arrow_color((0, 0, 0))
+    assert not detector.is_arrow_color((255, 255, 255))
+    assert not detector.is_arrow_color((236, 229, 216))
+
+
+def test_decide_narration_screen_is_skip():
+    assert detector.decide(_px(arrow=(255, 193, 4))) == "skip"
+
+
+def test_decide_narration_needs_black_corners():
+    assert detector.decide(_px(arrow=(255, 193, 4), left=(40, 40, 40))) is None
+    assert detector.decide(_px(arrow=(255, 193, 4), right=(40, 40, 40))) is None
+
+
+def test_decide_narration_disabled_via_config():
+    cfg = Config(narration_skip=False)
+    assert detector.decide(_px(arrow=(255, 193, 4)), cfg) is None
 
 
 def test_scaled_checkpoints_custom_map():
