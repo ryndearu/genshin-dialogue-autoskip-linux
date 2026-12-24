@@ -14,6 +14,8 @@ DEFAULT_CHECKPOINTS: dict[str, tuple[int, int]] = {
     "narration_arrow": (960, 1023),
     "narration_black_left": (150, 150),
     "narration_black_right": (1770, 150),
+    "document_close": (1842, 48),
+    "document_icon": (96, 49),
 }
 
 # Maps .env keys to checkpoint names.
@@ -25,12 +27,15 @@ CHECKPOINT_KEYS = {
     "CHECKPOINT_NARRATION_ARROW": "narration_arrow",
     "CHECKPOINT_NARRATION_BLACK_LEFT": "narration_black_left",
     "CHECKPOINT_NARRATION_BLACK_RIGHT": "narration_black_right",
+    "CHECKPOINT_DOCUMENT_CLOSE": "document_close",
+    "CHECKPOINT_DOCUMENT_ICON": "document_icon",
 }
 
 KNOWN_KEYS = {
     "NOTIFICATIONS",
     "AUTO_CONFIRM",
     "NARRATION_SKIP",
+    "DOCUMENT_CLOSE",
     "PLAYING_ICON_COLOR",
     "COLOR_TOLERANCE",
     "PATCH_RADIUS",
@@ -51,6 +56,7 @@ class Config:
     notifications: bool = True
     auto_confirm: bool = True
     narration_skip: bool = True
+    document_close: bool = True
     playing_icon_color: tuple[int, int, int] = (236, 229, 216)
     color_tolerance: int = 10
     patch_radius: int = 3
@@ -148,6 +154,9 @@ def load(path: str | Path = ".env", environ: dict[str, str] | None = None) -> Co
     narration_skip = DEFAULT_CONFIG.narration_skip
     if "NARRATION_SKIP" in values:
         narration_skip = _parse_bool("NARRATION_SKIP", values["NARRATION_SKIP"])
+    document_close = DEFAULT_CONFIG.document_close
+    if "DOCUMENT_CLOSE" in values:
+        document_close = _parse_bool("DOCUMENT_CLOSE", values["DOCUMENT_CLOSE"])
     color = DEFAULT_CONFIG.playing_icon_color
     if "PLAYING_ICON_COLOR" in values:
         color = _parse_color("PLAYING_ICON_COLOR", values["PLAYING_ICON_COLOR"])
@@ -165,6 +174,7 @@ def load(path: str | Path = ".env", environ: dict[str, str] | None = None) -> Co
         notifications=notifications,
         auto_confirm=auto_confirm,
         narration_skip=narration_skip,
+        document_close=document_close,
         playing_icon_color=color,
         color_tolerance=tolerance,
         patch_radius=patch_radius,

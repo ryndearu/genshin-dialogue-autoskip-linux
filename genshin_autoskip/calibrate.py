@@ -26,6 +26,8 @@ def main() -> int:
         "narration_arrow": "orange",
         "narration_black_left": detector.BLACK,
         "narration_black_right": detector.BLACK,
+        "document_close": detector.DOCUMENT_COLOR,
+        "document_icon": detector.DOCUMENT_COLOR,
     }
 
     finder = WindowFinder(grace=0.0)
@@ -64,6 +66,8 @@ def main() -> int:
             fraction = hits / len(patch)
             # detector requires the black corners to be fully black
             needed = 1.0 if name.startswith("narration_black") else cfg.match_fraction
+            if name == "document_icon":
+                needed = detector.DOCUMENT_ICON_FRACTION
             marker = "OK" if fraction >= needed else "!!"
         shown = "n/a" if fraction is None else f"{fraction:.0%}"
         print(f"{name:<22} ({x},{y})    {shown:<8} {expected[name]}  [{marker}]")
@@ -78,6 +82,7 @@ def main() -> int:
     print("'playing_icon' should match only during a running dialogue, and the")
     print("dialogue_icons only while answer options are visible.")
     print("narration_* should all match only on black 'press to continue' screens.")
+    print("document_* should both match only while a document is open.")
     return 0
 
 

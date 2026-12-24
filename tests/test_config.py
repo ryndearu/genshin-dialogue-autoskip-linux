@@ -19,6 +19,7 @@ def test_defaults_match_original_values():
     assert cfg.notifications is True
     assert cfg.auto_confirm is True
     assert cfg.narration_skip is True
+    assert cfg.document_close is True
     assert cfg.playing_icon_color == (236, 229, 216)
     assert cfg.color_tolerance == 10
     assert cfg.checkpoints == {
@@ -29,6 +30,8 @@ def test_defaults_match_original_values():
         "narration_arrow": (960, 1023),
         "narration_black_left": (150, 150),
         "narration_black_right": (1770, 150),
+        "document_close": (1842, 48),
+        "document_icon": (96, 49),
     }
 
 

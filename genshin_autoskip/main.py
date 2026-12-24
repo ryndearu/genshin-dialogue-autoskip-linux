@@ -8,9 +8,13 @@ import time
 from random import Random
 from typing import Callable
 
+from evdev import ecodes as e
+
 from genshin_autoskip import config, detector, hotkeys, injector, timing, ui, window
 
 BREAK_CHECK_INTERVAL = 30.0
+# A second Esc during the document's closing animation could open the game menu.
+CLOSE_COOLDOWN = 1.5
 
 
 class AppState:
@@ -84,10 +88,12 @@ def main_loop(
             if dry_run:
                 reporter.dry_run_action(action)
             else:
-                keyboard.press()
+                keyboard.press(e.KEY_ESC if action == "close" else e.KEY_F)
                 reporter.pressed(action)
             last_press = current
-            next_interval = timing.random_press_interval(rng)
+            next_interval = (
+                CLOSE_COOLDOWN if action == "close" else timing.random_press_interval(rng)
+            )
 
         sleep(0.05)
 

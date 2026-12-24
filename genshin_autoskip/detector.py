@@ -8,6 +8,10 @@ REF_HEIGHT = 1080
 
 WHITE: Pixel = (255, 255, 255)
 BLACK: Pixel = (0, 0, 0)
+DOCUMENT_COLOR: Pixel = (158, 140, 106)
+
+# The note icon is thin antialiased lines: only 1 of 7 patch rows matches.
+DOCUMENT_ICON_FRACTION = 0.1
 
 
 def scale_point(point: tuple[int, int], width: int, height: int) -> tuple[int, int]:
@@ -81,11 +85,19 @@ def is_narration_screen(px: dict[str, list[Pixel]], cfg: Config = DEFAULT_CONFIG
     )
 
 
+def is_document_open(px: dict[str, list[Pixel]], cfg: Config = DEFAULT_CONFIG) -> bool:
+    return patch_matches(
+        px["document_close"], DOCUMENT_COLOR, cfg.color_tolerance, cfg.match_fraction
+    ) and patch_matches(
+        px["document_icon"], DOCUMENT_COLOR, cfg.color_tolerance, DOCUMENT_ICON_FRACTION
+    )
+
+
 def decide(px: dict[str, list[Pixel]] | None, cfg: Config = DEFAULT_CONFIG) -> str | None:
     """What should happen this tick?
 
     None = do nothing, "skip" = dialogue or narration screen is showing, keep advancing,
-    "confirm" = confirm the first answer option.
+    "confirm" = confirm the first answer option, "close" = close an open document.
     With auto_confirm disabled, visible options yield None so the user
     can pick an answer manually.
     """
@@ -99,4 +111,6 @@ def decide(px: dict[str, list[Pixel]] | None, cfg: Config = DEFAULT_CONFIG) -> s
         return "skip"
     if cfg.narration_skip and is_narration_screen(px, cfg):
         return "skip"
+    if cfg.document_close and is_document_open(px, cfg):
+        return "close"
     return None

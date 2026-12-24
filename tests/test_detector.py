@@ -20,6 +20,8 @@ def test_scaled_checkpoints_contains_all_checkpoints():
         "narration_arrow": (960, 1023),
         "narration_black_left": (150, 150),
         "narration_black_right": (1770, 150),
+        "document_close": (1842, 48),
+        "document_icon": (96, 49),
     }
 
 
@@ -49,6 +51,8 @@ def _px(
     arrow=(0, 0, 0),
     left=(0, 0, 0),
     right=(0, 0, 0),
+    close=(0, 0, 0),
+    icon=(0, 0, 0),
 ):
     # each checkpoint is now a patch (list of pixels); a solid 1-pixel patch
     # matches iff its single pixel matches, keeping these cases readable.
@@ -60,6 +64,8 @@ def _px(
         "narration_arrow": [arrow],
         "narration_black_left": [left],
         "narration_black_right": [right],
+        "document_close": [close],
+        "document_icon": [icon],
     }
 
 
@@ -117,6 +123,15 @@ def test_decide_narration_screen_is_skip():
 def test_decide_narration_needs_black_corners():
     assert detector.decide(_px(arrow=(255, 193, 4), left=(40, 40, 40))) is None
     assert detector.decide(_px(arrow=(255, 193, 4), right=(40, 40, 40))) is None
+
+
+def test_decide_open_document_is_close():
+    tan = detector.DOCUMENT_COLOR
+    assert detector.decide(_px(close=tan, icon=tan)) == "close"
+    assert detector.decide(_px(close=tan)) is None
+    assert detector.decide(_px(icon=tan)) is None
+    cfg = Config(document_close=False)
+    assert detector.decide(_px(close=tan, icon=tan), cfg) is None
 
 
 def test_scaled_checkpoints_custom_map():

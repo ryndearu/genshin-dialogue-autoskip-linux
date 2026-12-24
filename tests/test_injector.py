@@ -20,7 +20,6 @@ class FakeUInput:
 def _keyboard_with_fake():
     kb = VirtualKeyboard.__new__(VirtualKeyboard)
     kb._ui = FakeUInput()
-    kb._keycode = e.KEY_F
     return kb
 
 
