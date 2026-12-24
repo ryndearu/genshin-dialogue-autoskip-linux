@@ -1,6 +1,8 @@
 from random import Random
 
-from genshin_autoskip.main import AppState, main_loop
+from evdev import ecodes as e
+
+from genshin_autoskip.main import CLOSE_COOLDOWN, AppState, main_loop
 
 # Each checkpoint is a patch (list of pixels); 1-pixel patches keep these terse.
 DIALOG_PX = {
@@ -11,6 +13,8 @@ DIALOG_PX = {
     "narration_arrow": [(0, 0, 0)],
     "narration_black_left": [(0, 0, 0)],
     "narration_black_right": [(0, 0, 0)],
+    "document_close": [(0, 0, 0)],
+    "document_icon": [(0, 0, 0)],
 }
 
 LOADING_PX = {**DIALOG_PX, "loading_screen": [(255, 255, 255)]}
@@ -23,6 +27,15 @@ OPTIONS_PX = {
     "narration_arrow": [(0, 0, 0)],
     "narration_black_left": [(0, 0, 0)],
     "narration_black_right": [(0, 0, 0)],
+    "document_close": [(0, 0, 0)],
+    "document_icon": [(0, 0, 0)],
+}
+
+DOCUMENT_PX = {
+    **DIALOG_PX,
+    "playing_icon": [(0, 0, 0)],
+    "document_close": [(158, 140, 106)],
+    "document_icon": [(158, 140, 106)],
 }
 
 
@@ -64,9 +77,11 @@ class FakeKeyboard:
         self.state = state
         self.stop_after = stop_after
         self.presses = 0
+        self.keycodes = []
 
-    def press(self):
+    def press(self, keycode=None):
         self.presses += 1
+        self.keycodes.append(keycode)
         if self.presses >= self.stop_after:
             self.state.status = "exit"
 
@@ -140,6 +155,16 @@ def test_running_dialogue_triggers_key_presses_and_events():
     assert keyboard.presses == 3
     assert reporter.events.count(("pressed", "skip")) == 3
     assert ("found", (1920, 1080)) in reporter.events
+
+
+def test_open_document_is_closed_with_esc_and_cooldown():
+    state = AppState()
+    state.status = "run"
+    clock = FakeClock()
+    keyboard = FakeKeyboard(state, stop_after=2)
+    _run_loop(lambda: FakeWindow(DOCUMENT_PX), keyboard, state, clock=clock)
+    assert keyboard.keycodes == [e.KEY_ESC, e.KEY_ESC]
+    assert clock.t >= CLOSE_COOLDOWN
 
 
 def test_loading_screen_never_presses():

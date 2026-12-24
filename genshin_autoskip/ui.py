@@ -9,7 +9,7 @@ import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
-ACTION_LABELS = {"skip": "skip dialogue", "confirm": "confirm option 1"}
+ACTION_LABELS = {"skip": "skip dialogue", "confirm": "confirm option 1", "close": "close document"}
 
 
 @dataclass
